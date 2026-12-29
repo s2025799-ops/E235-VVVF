@@ -87,7 +87,7 @@ body{padding:8px}h1{font-size:15px;margin:0 0 6px;padding-bottom:4px;border-bott
 </head>
 <body>
 <main>
-<h1>E235系0番台 VVVFシミュレーター <small style="font-weight:normal;color:var(--sub)">版1</small></h1>
+<h1>E235系0番台 VVVFシミュレーター <small style="font-weight:normal;color:var(--sub)">版2</small></h1>
 <button id="start">音声を入れる</button>
 <div id="status" role="status">レバーは上がブレーキ、下が力行です</div>
 
@@ -300,70 +300,61 @@ const rect=(x,y,w,h,fill,o={})=>el('rect',{x,y,width:w,height:h,fill,...o});
 const txt=(x,y,s,size,o={})=>el('text',{x,y,'font-size':size,fill:'#fff','text-anchor':'middle','dominant-baseline':'central',...o},s);
 const line=(x1,y1,x2,y2,w,c='#fff')=>el('line',{x1,y1,x2,y2,stroke:c,'stroke-width':w});
 const polar=(cx,cy,r,a)=>[cx+r*Math.sin(a*Math.PI/180),cy-r*Math.cos(a*Math.PI/180)];
-function dial(cx,cy,r,a0,a1,max,minor,major,labels,size,spokes){
+function dial(cx,cy,r,a0,a1,max,minor,major,size){
   const at=v=>a0+(a1-a0)*v/max;
-  el('path',{d:`M${cx} ${cy}L${polar(cx,cy,r-20,a0)}A${r-20} ${r-20} 0 1 1 ${polar(cx,cy,r-20,a1)}Z`,fill:'#000'});
-  for(let i=1;i<spokes;i++)line(cx,cy,...polar(cx,cy,r-20,at(max*i/spokes)),2,'#667');
+  el('circle',{cx,cy,r,fill:'#e6f6e9'});
   for(let i=0;i<=Math.round(max/minor);i++){const v=i*minor,big=Math.abs(v/major-Math.round(v/major))<1e-6;
-    line(...polar(cx,cy,r-(big?16:12),at(v)),...polar(cx,cy,r+(big?8:2),at(v)),big?5:2)}
-  labels.forEach(([v,s])=>txt(...polar(cx,cy,r+size*1.1,at(v)),s,size));
-  const n=el('path',{d:`M${cx-5} ${cy+18}L${cx-8} ${cy-r+45}L${cx} ${cy-r+25}L${cx+8} ${cy-r+45}L${cx+5} ${cy+18}Z`,fill:'#fff'});
-  el('circle',{cx,cy,r:10,fill:'#c3cede',stroke:'#fff','stroke-width':5});
-  return v=>n.setAttribute('transform',`rotate(${at(v)} ${cx} ${cy})`);
+    line(...polar(cx,cy,r-(big?18:10),at(v)),...polar(cx,cy,r-3,at(v)),big?4:2,'#111');
+    if(big)txt(...polar(cx,cy,r-18-size*.8,at(v)),+v.toFixed(1),size,{fill:'#111'})}
+  return (color='#14181c')=>{
+    const n=el('path',{d:`M${cx-6} ${cy+22}L${cx-3} ${cy-r+14}H${cx+3}L${cx+6} ${cy+22}Z`,fill:color});
+    el('circle',{cx,cy,r:11,fill:color});
+    return v=>n.setAttribute('transform',`rotate(${at(v)} ${cx} ${cy})`);
+  };
 }
-const volt=dial(200,185,100,-117,92,150,5,50,[[0,'0'],[50,'50'],[100,'100'],[150,'150']],26,2);
-const line15=dial(500,185,100,-117,92,2,.1,.5,[[0,'0'],[.5,'.5'],[1,'1'],[1.5,'1.5'],[2,'2']],26,2);
-txt(305,240,'V',34);txt(605,245,'kV',34);
-const speedo=dial(800,570,185,-118,118,160,2,20,[0,20,40,60,80,100,120,140,160].map(v=>[v,v]),38,8);
-const digital=txt(820,745,'0',96,{'text-anchor':'end'});txt(835,765,'km/h',26,{'text-anchor':'start'});
-
-rect(650,20,440,290,'#4d5065',{rx:14});
+rect(0,0,1100,790,'#141822');
+const volt=dial(195,140,112,-125,95,150,10,50,22)(); txt(235,195,'V',26,{fill:'#111'});
+const line15=dial(455,140,112,-125,95,2,.1,.5,22)(); txt(495,195,'kV',26,{fill:'#111'});
+const pres=dial(450,540,205,-120,150,1000,50,200,32);
+el('path',{d:`M${polar(450,540,196,96)}A196 196 0 0 1 ${polar(450,540,196,123)}`,fill:'none',stroke:'#e8402a','stroke-width':18});
+txt(500,680,'kPa',26,{fill:'#111'});
+const mrPin=pres('#e02d35'), bcPin=pres();
+const speedo=dial(850,540,205,-112,125,160,2,20,30)();
+const digital=txt(850,685,'0',80,{fill:'#111','font-style':'italic'});txt(930,700,'km/h',24,{fill:'#111'});
+el('path',{d:'M862 305H898L880 332Z',fill:'#7dff6a'});
 function lamp(x,y,w,h,label,color){
-  const r=rect(x,y,w,h,'#23252f');
-  const cols=label.split(' '), t=cols.map((c,i)=>txt(x+w/2+(cols.length/2-.5-i)*18,y+h/2,c,h>100?21:16,{class:'up','writing-mode':'vertical-rl'}));
-  return on=>{r.setAttribute('fill',on?color:'#23252f');t.forEach(e=>e.setAttribute('fill',on?'#111':'#dde'))};
+  const r=rect(x,y,w,h,'#202636',{stroke:'#56607a','stroke-width':2});
+  const cols=label.split(' ');
+  const t=cols.map((c,i)=>w<h?txt(x+w/2+(cols.length/2-.5-i)*20,y+h/2,c,18,{class:'up','writing-mode':'vertical-rl'}):txt(x+w/2,y+h/2+(i-cols.length/2+.5)*17,c,15,{class:'up'}));
+  return on=>{r.setAttribute('fill',on?color:'#202636');t.forEach(e=>e.setAttribute('fill',on?'#111':'#cdd'))};
 }
-const G='#9cff78',O='#ffb24d',R='#ff8a8a';
-const lamps=['P電源','パターン 接近','ブレーキ 動作','非常 ブレーキ','ブレーキ 開放','ATS-P','故障','ATS電源','ATS動作']
-  .map((s,i)=>lamp(662+i*47,35,43,115,s,i===0||i===5?G:i===3?R:O));
-['','三相','非常短絡','耐雪 ブレーキ','直通予備','定速'].forEach((s,i)=>lamp(662+i*60,165,52,130,s,O)(false));
-lamp(1025,160,52,140,'駐車ブレーキ',O)(false);
-
-const ebLamp=rect(60,300,100,50,'#23252f',{rx:6,stroke:'#f55','stroke-width':3});txt(110,326,'非常',24,{class:'up'});
-rect(60,358,100,32,'none',{stroke:'#4a7',rx:6,'stroke-width':3});txt(110,375,'抑速',20,{class:'up'});
-const steps=Array.from({length:8},(_,i)=>rect(45,711-i*40,100,30,'#000'));
-function bar(x,y0,y1,min,max,labels,title,minor){
-  const Y=v=>y1-(y1-y0)*(v-min)/(max-min);
-  txt(x+25,y0-28,title,32);txt(x+115,y0-28,'kPa',26);
-  rect(x,y0,60,y1-y0,'#000');
-  for(let v=min;v<=max;v+=minor){const big=labels.includes(v);line(x+68,Y(v),x+(big?94:84),Y(v),big?4:2);if(big)txt(x+100,Y(v),v,24,{'text-anchor':'start'})}
-  return Y;
-}
-const bcY=bar(185,350,750,0,800,[0,200,400,600,800],'BC',20);
-const bcFill=rect(185,750,60,0,'#c3cede'), bcPin=el('path',{d:'M180 -8H255L272 0L255 8H180Z',fill:'#fff'});
-const mrY=bar(410,350,750,700,1000,[700,800,900,1000],'MR',20);
-rect(410,mrY(880),60,mrY(780)-mrY(880),'#c9694f');
-const mrPin=el('path',{d:'M405 -8H470L487 0L470 8H405Z',fill:'#ff5a40'});
+const G='#9cff5c',O='#ff8a3c';
+const lamps=['三相','非常短絡','パターン 接近','ブレーキ 動作','耐雪 ブレーキ','直通予備','故障','ATS電源']
+  .map((s,i)=>lamp(610+i*58,25,54,140,s,O));
+const green=['TASC 電源','定位置','車両ドア 全閉','ホームドア 全閉','ホームドア 連携']
+  .map((s,i)=>i?lamp(610+(i-1)*100,235,96,44,s,G):lamp(610,187,96,44,s,G));
+const ebLamp=rect(45,285,115,44,'#202636',{rx:5,stroke:'#f55','stroke-width':3});txt(102,307,'非常',24,{class:'up'});
+const steps=Array.from({length:8},(_,i)=>rect(55,672-i*42,95,32,'#000',{rx:4}));
+txt(650,765,'入換',24);
 
 // ノッチごとのBC圧(kPa): 切, B1〜B8, 非常。B6=500が基準
 const BC_KPA=[0,100,180,260,340,420,500,580,660,700];
 let bc=0, mr=850, compressor=false, lastNotch=0;
 function updateMeters(dt){
   // MRは見た目用の簡易モデル
-  const target = BC_KPA[-Math.min(notch,0)]; // 切・力行は0
+  const target = BC_KPA[-Math.min(notch,0)];
   bc += (target-bc)*Math.min(1,dt*5);
   if(notch<0 && notch<lastNotch) mr -= (lastNotch-Math.max(notch,lastNotch-9))*2;
   lastNotch=notch;
   if(mr<800) compressor=true; if(mr>875) compressor=false;
   mr += (compressor?5:-.3)*dt;
-  bcFill.setAttribute('y',bcY(bc)); bcFill.setAttribute('height',750-bcY(bc));
-  bcPin.setAttribute('transform',`translate(0 ${bcY(bc)})`);
-  mrPin.setAttribute('transform',`translate(0 ${mrY(mr)})`);
+  bcPin(bc); mrPin(mr);
   speedo(speed); digital.textContent=Math.floor(speed);
   volt(100); line15(notch>0&&speed>0 ? 1.5-notch*.012 : notch<0&&speed>5 ? 1.57 : 1.52);
-  const on=[1,0,notch<0,notch===-9,0,1,0,0,0];
+  const on=[0,0,0,notch<0,0,0,0,1];
   lamps.forEach((f,i)=>f(!!on[i]));
-  ebLamp.setAttribute('fill',notch===-9?'#ff9c9c':'#23252f');
+  [1,speed<.5,!doorOpen,!doorOpen,1].forEach((v,i)=>green[i](!!v));
+  ebLamp.setAttribute('fill',notch===-9?'#ff6a6a':'#202636');
   steps.forEach((s,i)=>s.setAttribute('fill',-notch>i?'#ffb24d':'#000'));
 }
 
