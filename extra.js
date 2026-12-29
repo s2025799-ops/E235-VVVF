@@ -149,7 +149,7 @@ window.updateFx=dt=>{
 };
 
 // ----- 走行音を大きくする -----
-const runRow=addSlider(squealRow,'走行音の音量',0,6,2.5);
+const runRow=addSlider(squealRow,'走行音の音量',0,6,0.8);
 const runSlider=runRow.querySelector('input');
 let runBus, routed;
 function boostRun(){

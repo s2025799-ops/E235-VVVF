@@ -87,7 +87,7 @@ body{padding:8px}h1{font-size:15px;margin:0 0 6px;padding-bottom:4px;border-bott
 </head>
 <body>
 <main>
-<h1>E235系0番台 VVVFシミュレーター <small style="font-weight:normal;color:var(--sub)">版2</small></h1>
+<h1>E235系0番台 VVVFシミュレーター <small style="font-weight:normal;color:var(--sub)">版3</small></h1>
 <button id="start">音声を入れる</button>
 <div id="status" role="status">レバーは上がブレーキ、下が力行です</div>
 
@@ -257,7 +257,7 @@ async function initAudio(){
   synth = ctx.createGain(); real = ctx.createGain();
   node.connect(synth).connect(master).connect(ctx.destination);
   real.connect(master);
-  [seBrake, seEB, rec] = await Promise.all(['brake.mp3','eb.mp3','motor.mp3'].map(loadSound));
+  [seBrake, seEB, rec] = await Promise.all(['brake.mp3','eb.mp3','motor.mp3?v=2'].map(loadSound));
   await loadRun();
   await loadBells();
   await loadFx();
@@ -709,7 +709,7 @@ requestAnimationFrame(loop);
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="car3d.js?v=3"></script>
-<script src="extra.js?v=6"></script>  
+<script src="extra.js?v=7"></script>  
  <script src="title.js"></script> 
 </body>
 </html>
